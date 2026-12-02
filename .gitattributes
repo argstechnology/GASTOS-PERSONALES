@@ -1,0 +1,4 @@
+# Saltos de línea uniformes (LF) en todos los archivos de texto,
+# para que Git no muestre avisos en Windows. Las imágenes se detectan solas.
+* text=auto eol=lf
+*.png binary

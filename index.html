@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Registro rápido de gastos personales en soles.">
+  <title>Gastos</title>
+
+  <!-- Instalación como app (PWA) -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="icons/icono-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gastos">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main id="pantallas">
+
+    <!-- ============ PANTALLA PRINCIPAL: REGISTRAR GASTO ============ -->
+    <section class="pantalla pantalla-registro" data-pantalla="registro" aria-labelledby="titulo-registro">
+      <h1 id="titulo-registro" class="sr-only">Registrar gasto</h1>
+
+      <!-- Solo visible al editar un gasto existente -->
+      <div class="edicion" id="edicion" hidden>
+        <button type="button" class="boton-texto" id="edicion-cancelar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          Cancelar
+        </button>
+        <strong class="edicion-titulo">Editando gasto</strong>
+        <button type="button" class="boton-texto boton-texto-peligro" id="edicion-eliminar">Eliminar</button>
+      </div>
+
+      <div class="monto" id="monto">
+        <span class="monto-etiqueta" id="monto-etiqueta">¿Cuánto gastaste?</span>
+        <output class="monto-valor" aria-labelledby="monto-etiqueta" aria-live="polite">
+          <span class="monto-moneda">S/</span>
+          <span class="monto-cifra vacio" id="monto-cifra">0.00</span>
+        </output>
+      </div>
+
+      <div class="categorias" id="categorias" role="group" aria-label="Categoría"></div>
+
+      <details class="detalles" id="detalles">
+        <summary>
+          <span>Más detalles</span>
+          <span class="detalles-resumen" id="detalles-resumen">Hoy</span>
+        </summary>
+        <div class="detalles-cuerpo">
+          <label class="campo">
+            <span class="campo-etiqueta">Descripción</span>
+            <input id="campo-descripcion" type="text" maxlength="120" autocomplete="off"
+                   enterkeyhint="done" placeholder="Ej.: menú del almuerzo">
+          </label>
+          <label class="campo">
+            <span class="campo-etiqueta">Fecha</span>
+            <input id="campo-fecha" type="date" required>
+          </label>
+          <div class="campo" role="group" aria-labelledby="etiqueta-metodo">
+            <span class="campo-etiqueta" id="etiqueta-metodo">Método de pago</span>
+            <div class="chips" id="metodos-pago"></div>
+          </div>
+        </div>
+      </details>
+
+      <div class="teclado" id="teclado">
+        <button type="button" class="tecla" data-tecla="1">1</button>
+        <button type="button" class="tecla" data-tecla="2">2</button>
+        <button type="button" class="tecla" data-tecla="3">3</button>
+        <button type="button" class="tecla" data-tecla="4">4</button>
+        <button type="button" class="tecla" data-tecla="5">5</button>
+        <button type="button" class="tecla" data-tecla="6">6</button>
+        <button type="button" class="tecla" data-tecla="7">7</button>
+        <button type="button" class="tecla" data-tecla="8">8</button>
+        <button type="button" class="tecla" data-tecla="9">9</button>
+        <button type="button" class="tecla tecla-accion" data-tecla="." aria-label="Punto decimal">.</button>
+        <button type="button" class="tecla" data-tecla="0">0</button>
+        <button type="button" class="tecla tecla-accion" data-tecla="borrar"
+                aria-label="Borrar (mantén presionado para borrar todo)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><path d="m17 9-6 6m0-6 6 6"/></svg>
+        </button>
+      </div>
+
+      <button type="button" class="boton-guardar" id="boton-guardar" disabled>Ingresa un monto</button>
+    </section>
+
+    <!-- ===================== LISTA DEL MES ===================== -->
+    <section class="pantalla pantalla-lista" data-pantalla="lista" hidden aria-labelledby="titulo-lista">
+      <h1 id="titulo-lista" class="sr-only">Gastos del mes</h1>
+      <div class="cabecera-mes">
+        <div data-selector-mes></div>
+        <p class="cabecera-total" id="lista-total" aria-live="polite"></p>
+      </div>
+      <div id="lista-gastos"></div>
+    </section>
+
+    <!-- ===================== RESUMEN DEL MES ===================== -->
+    <section class="pantalla pantalla-resumen" data-pantalla="resumen" hidden aria-labelledby="titulo-resumen">
+      <h1 id="titulo-resumen" class="sr-only">Resumen del mes</h1>
+      <div class="cabecera-mes">
+        <div data-selector-mes></div>
+      </div>
+
+      <div class="tarjeta resumen-total">
+        <span class="resumen-etiqueta">Total gastado</span>
+        <strong class="resumen-cifra" id="resumen-total">S/ 0.00</strong>
+        <span class="resumen-detalle" id="resumen-detalle"></span>
+      </div>
+
+      <h2 class="subtitulo" id="titulo-por-categoria">Por categoría</h2>
+      <ul class="resumen-categorias" id="resumen-categorias" aria-labelledby="titulo-por-categoria"></ul>
+      <p class="vacio-mensaje" id="resumen-vacio" hidden>No hay gastos en este mes.</p>
+    </section>
+
+    <!-- ========================= AJUSTES ========================= -->
+    <section class="pantalla pantalla-ajustes" data-pantalla="ajustes" hidden aria-labelledby="titulo-ajustes">
+      <h1 id="titulo-ajustes" class="titulo-pantalla">Ajustes</h1>
+
+      <!-- Solo se muestra si la app aún no está instalada -->
+      <div class="tarjeta instalar" id="instalar" hidden>
+        <p class="instalar-texto">
+          <span class="instalar-icono" aria-hidden="true">📲</span>
+          <span><strong>Instala la app</strong> para abrirla desde tu pantalla de inicio,
+          a pantalla completa y sin internet.</span>
+        </p>
+        <button type="button" class="boton boton-primario boton-ancho" id="boton-instalar" hidden>Instalar app</button>
+        <p class="ayuda" id="instalar-iphone" hidden>
+          En iPhone, desde <strong>Safari</strong>: toca <strong>Compartir</strong>
+          (el cuadrado con la flecha hacia arriba) y luego <strong>Agregar a inicio</strong>.
+        </p>
+        <p class="ayuda" id="instalar-android" hidden>
+          En Chrome: toca el menú <strong>⋮</strong> y luego <strong>Instalar app</strong>
+          (o <strong>Agregar a la pantalla principal</strong>).
+        </p>
+      </div>
+
+      <h2 class="subtitulo">Categorías</h2>
+      <p class="ayuda">Toca una categoría para cambiar su nombre o ícono. Usa las flechas para ordenarlas.</p>
+      <ul class="lista-ajustes" id="lista-categorias"></ul>
+      <button type="button" class="boton boton-secundario boton-ancho" id="agregar-categoria">+ Agregar categoría</button>
+
+      <h2 class="subtitulo">Respaldo</h2>
+      <div class="tarjeta respaldo">
+        <p class="ayuda">
+          Tus gastos se guardan <strong>solo en este teléfono</strong>. Descarga un respaldo
+          de vez en cuando y guárdalo en Drive, tu correo o tu computadora.
+        </p>
+        <p class="respaldo-estado" id="respaldo-estado" aria-live="polite"></p>
+
+        <button type="button" class="boton boton-primario boton-ancho" id="exportar-csv">Descargar respaldo (CSV)</button>
+        <button type="button" class="boton boton-secundario boton-ancho" id="compartir-csv" hidden>Compartir respaldo…</button>
+        <button type="button" class="boton boton-secundario boton-ancho" id="importar-csv">Importar desde CSV</button>
+        <input type="file" id="archivo-csv" accept=".csv,text/csv,text/plain" hidden>
+
+        <p class="ayuda ayuda-chica">
+          Importar <strong>no borra</strong> nada: agrega los gastos nuevos y actualiza los que ya
+          existen. Importar el mismo archivo dos veces no duplica gastos.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Ventana para crear o editar una categoría -->
+  <dialog class="dialogo" id="dialogo-categoria" aria-labelledby="dialogo-categoria-titulo">
+    <form class="dialogo-contenido" id="form-categoria" novalidate>
+      <h2 id="dialogo-categoria-titulo" tabindex="-1" autofocus>Editar categoría</h2>
+
+      <div class="vista-categoria" aria-hidden="true">
+        <span class="vista-categoria-icono" id="vista-icono"></span>
+        <span class="vista-categoria-nombre" id="vista-nombre"></span>
+      </div>
+
+      <label class="campo">
+        <span class="campo-etiqueta">Nombre</span>
+        <input name="nombre" type="text" maxlength="20" autocomplete="off" enterkeyhint="done">
+      </label>
+
+      <div class="campo">
+        <label class="campo-etiqueta" for="campo-icono">Ícono: elige uno o escribe cualquier emoji</label>
+        <input id="campo-icono" name="icono" type="text" class="campo-icono" autocomplete="off" enterkeyhint="done">
+        <div class="iconos-sugeridos" id="iconos-sugeridos"></div>
+      </div>
+
+      <p class="dialogo-error" id="categoria-error" role="alert" hidden></p>
+
+      <div class="dialogo-botones">
+        <button type="button" class="boton boton-texto-peligro boton-izquierda" id="categoria-eliminar">Eliminar</button>
+        <button type="button" class="boton boton-secundario" id="categoria-cancelar">Cancelar</button>
+        <button type="submit" class="boton boton-primario">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <nav class="barra-nav" aria-label="Secciones">
+    <button type="button" class="nav-boton" data-ir="registro" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      Registrar
+    </button>
+    <button type="button" class="nav-boton" data-ir="lista">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+      Gastos
+    </button>
+    <button type="button" class="nav-boton" data-ir="resumen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>
+      Resumen
+    </button>
+    <button type="button" class="nav-boton" data-ir="ajustes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10m4 0h2M4 12h4m4 0h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      Ajustes
+    </button>
+  </nav>
+
+  <div class="avisos" id="avisos"></div>
+</body>
+</html>

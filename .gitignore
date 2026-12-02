@@ -1,0 +1,11 @@
+# Configuración local de Claude Code (permisos personales; no se publica)
+.claude/settings.local.json
+
+# Archivos del sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Respaldos CSV que se descarguen dentro de la carpeta por error
+# (contienen tus gastos: nunca deben subirse a GitHub)
+*.csv
